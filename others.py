@@ -1,6 +1,5 @@
 """Watch EagleWings and MY Cinemas for Avengers: Doomsday booking."""
 import json
-import os
 import re
 from datetime import datetime
 from pathlib import Path
@@ -110,12 +109,9 @@ def main():
             send(f"{name} could not be read. Check the GitHub Actions log.")
 
     new = {k: v for k, v in shows.items() if k not in seen}
-    show_all = os.environ.get("SHOW_ALL") == "true"
-    wanted = shows if show_all else new
-    if wanted:
-        title = "ALL EagleWings" if show_all else "NEW EagleWings"
-        for message in chunks(format_new(wanted)):
-            send(f"{title} Doomsday showtimes\n\n{message}")
+    if new:
+        for message in chunks(format_new(new)):
+            send(f"NEW EagleWings Doomsday showtimes\n\n{message}")
 
     current = set(shows) | {"FAIL|" + name for name in failed}
     if my_link:
