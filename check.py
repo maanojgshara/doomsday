@@ -161,6 +161,12 @@ def main():
             send("NEW Avengers: Doomsday showtimes\n\n" + message)
     print(f"{len(found)} listed, {len(new)} new")
 
+    # The first run and any manual run also send the full current list.
+    manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    if first_run or manual or os.environ.get("SHOW_ALL") == "true":
+        for message in chunks(format_new(found)):
+            send("ALL listed showtimes\n\n" + message)
+
     # Saved only after sending succeeds, so a failed alert is retried.
     STATE_FILE.write_text(json.dumps(
         {"seen": sorted(seen | set(found)), "broken": False}, indent=1))
