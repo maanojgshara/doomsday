@@ -26,21 +26,13 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          SHOW_ALL: ${{ github.event_name == 'workflow_dispatch' }}
-      - name: Check other cinemas
-        if: always()
-        run: python others.py
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          SHOW_ALL: ${{ github.event_name == 'workflow_dispatch' }}
       - name: Save state
         if: always()
         run: |
-          ls *seen.json >/dev/null 2>&1 || exit 0
+          [ -f seen.json ] || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add *seen.json
+          git add seen.json
           git diff --cached --quiet && exit 0
           git commit -m "Update seen showtimes"
           git pull --rebase
