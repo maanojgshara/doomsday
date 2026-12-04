@@ -45,7 +45,7 @@ def parse_showtimes(html, date):
             fmt = group.select_one(".showtimes-format-label").get_text(strip=True)
             for link in group.select("a.showtimes-time"):
                 key = "|".join([day, name, fmt, link.get_text(strip=True)])
-                found[key] = link.get("href", DETAILS_URL)
+                found[key] = link.get("href", DETAILS_URL).replace(" ", "%20")
     return found
 
 
@@ -240,7 +240,9 @@ def main():
             send(f"{name} could not be read. Check the GitHub Actions log.")
     state["failed"] = failed
 
-    listed = {**found, **others}
+    FIRST_DAY, LAST_DAY = "2026-12-17", "2026-12-20"  # only alert for these dates
+    listed = {k: v for k, v in {**found, **others}.items()
+              if FIRST_DAY <= k.split("|")[0] <= LAST_DAY}
     seen = set(state["seen"] or [])
     new = {k: v for k, v in listed.items() if k not in seen}
 
